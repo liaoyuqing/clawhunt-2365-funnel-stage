@@ -1,0 +1,126 @@
+
+### GET /healthz
+HTTP 200
+{
+  "status": "ok"
+}
+
+### GET stage-check target=visited (visit exists)
+HTTP 200
+{
+  "lead_id": "66666666-6666-4666-8666-666666666666",
+  "current_stage": "contacted",
+  "current_version": 1,
+  "target_stage": "visited",
+  "allowed": true,
+  "code": null,
+  "missing": [],
+  "reason_required": false,
+  "lost_reason_code_required": false
+}
+
+### GET stage-check target=quoted (no approved quote)
+HTTP 200
+{
+  "lead_id": "77777777-7777-4777-8777-777777777777",
+  "current_stage": "contacted",
+  "current_version": 1,
+  "target_stage": "quoted",
+  "allowed": false,
+  "code": "STAGE_PREREQUISITE_MISSING",
+  "missing": [
+    {
+      "code": "VISIT_NOT_CREATED",
+      "message": "需先创建参观预约"
+    },
+    {
+      "code": "QUOTE_NOT_CREATED",
+      "message": "需先创建报价单"
+    }
+  ],
+  "reason_required": false,
+  "lost_reason_code_required": false
+}
+
+### POST stage target=visited without a visit
+HTTP 422
+{
+  "code": "STAGE_PREREQUISITE_MISSING",
+  "message": "目标阶段前置条件未满足",
+  "missing": [
+    {
+      "code": "VISIT_NOT_CREATED",
+      "message": "需先创建参观预约"
+    }
+  ],
+  "current_stage": "contacted",
+  "current_version": 1
+}
+
+### POST stage target=visited with a visit
+HTTP 200
+{
+  "lead_id": "66666666-6666-4666-8666-666666666666",
+  "from_stage": "contacted",
+  "stage": "visited",
+  "version": 2,
+  "trigger": "manual",
+  "stage_log_id": "e055aca7-bf2d-408a-8a8f-316e526bc826",
+  "updated_at": "2026-12-08T01:46:39.605634Z"
+}
+
+### POST stage again with the stale version 1
+HTTP 409
+{
+  "code": "LEAD_VERSION_CONFLICT",
+  "message": "线索版本已变化，请刷新后重试",
+  "missing": [],
+  "current_stage": "visited",
+  "current_version": 2
+}
+
+### POST stage target=signed
+HTTP 422
+{
+  "code": "STAGE_SIGNED_SYSTEM_ONLY",
+  "message": "signed 为系统签约流程专属阶段，不允许人工流转",
+  "missing": [],
+  "current_stage": "visited",
+  "current_version": 2
+}
+
+### POST stage lost->new as consultant
+HTTP 403
+{
+  "code": "STAGE_REACTIVATION_FORBIDDEN",
+  "message": "lost 线索重新激活仅主管与会所负责人可调用",
+  "missing": [],
+  "current_stage": "lost",
+  "current_version": 3
+}
+
+### POST stage lost->new as supervisor
+HTTP 200
+{
+  "lead_id": "88888888-8888-4888-8888-888888888888",
+  "from_stage": "lost",
+  "stage": "new",
+  "version": 4,
+  "trigger": "manual",
+  "stage_log_id": "d1483606-bb53-48bf-a860-b10d0c863772",
+  "updated_at": "2026-12-08T01:46:41.537145Z"
+}
+
+### POST stage on a public-pool lead
+HTTP 422
+{
+  "code": "LEAD_IN_PUBLIC_POOL",
+  "message": "公海线索不可流转，请先认领后由归属人操作",
+  "missing": [],
+  "current_stage": "new",
+  "current_version": 1
+}
+
+### sales_stage_logs written by this run
+contacted | visited | manual | 1 | 2
+lost | new | manual | 3 | 4

@@ -1,0 +1,8 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0002_lead_stage -> 0001_baseline, lead version column, lost fields, stage log (S3-SALES-014)
+INFO  [alembic.runtime.migration] Running downgrade 0001_baseline -> , baseline: staff, leads, visits, quotes, contracts (pre-existing CRM tables)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, baseline: staff, leads, visits, quotes, contracts (pre-existing CRM tables)
+INFO  [alembic.runtime.migration] Running upgrade 0001_baseline -> 0002_lead_stage, lead version column, lost fields, stage log (S3-SALES-014)
